@@ -1,0 +1,43 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -e
+
+# Without this app, links open in the wrong Firefox window.
+
+app="$HOME/Applications/Firefox Link Handler.app"
+plist="$app/Contents/Info.plist"
+
+mkdir -p "$HOME/Applications"
+rm -rf "$app"
+osacompile -o "$app" - <<'EOF'
+on open location theURL
+  openInFirefox(theURL)
+end open location
+
+on open theFiles
+  repeat with f in theFiles
+    openInFirefox(POSIX path of f)
+  end repeat
+end open
+
+on openInFirefox(target)
+  set firefoxID to "org.mozilla.firefox"
+  -- If Firefox is not running, the CLI becomes the browser process and blocks this app.
+  if application id firefoxID is running then
+    -- This branch does not use `open`, because `open` sends the link to the wrong window.
+    do shell script "/Applications/Firefox.app/Contents/MacOS/firefox -url " & quoted form of target & " >/dev/null 2>&1"
+  else
+    do shell script "open -b " & firefoxID & " " & quoted form of target
+  end if
+end openInFirefox
+EOF
+# macOS stores the default browser by bundle ID. A changed ID needs a new selection in System Settings.
+plutil -replace CFBundleIdentifier -string local.firefox-link-handler "$plist"
+plutil -replace LSUIElement -bool true "$plist"
+plutil -replace CFBundleURLTypes -json '[{"CFBundleURLName":"Web URL","CFBundleTypeRole":"Viewer","CFBundleURLSchemes":["http","https"]}]' "$plist"
+# macOS lists an app as a browser only if the app also declares HTML documents.
+plutil -replace CFBundleDocumentTypes -json '[{"CFBundleTypeName":"HTML document","CFBundleTypeRole":"Viewer","LSItemContentTypes":["public.html","public.xhtml"]}]' "$plist"
+# The plist edits invalidate the signature that osacompile made.
+codesign --force -s - "$app"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -trusted "$app"
+{{ end -}}

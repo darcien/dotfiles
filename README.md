@@ -37,10 +37,10 @@ Each managed shell file sources a `.local` counterpart that chezmoi ignores:
 
 - `~/.zshrc.local`
 - `~/.zprofile.local`
-- `~/.secrets.local` (same pattern, already existed)
+- `~/.secrets.local`
 
 After first `chezmoi apply` on a new machine, move any auto-injected lines
-into the matching `.local` file. chezmoi stays clean, the tools keep working.
+into the matching `.local` file.
 
 ## optional tools
 
@@ -48,7 +48,6 @@ Not in Brewfile. Install as needed — each one self-injects into shell files,
 so move its lines into `~/.zshrc.local` after installing.
 
 - [Rust](https://www.rust-lang.org) — `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` (rustup adds `.cargo/env` to every profile it finds)
-- [Deno](https://deno.land) — `curl -fsSL https://deno.land/install.sh | sh` (adds env source + completions)
 
 ## adding packages
 
@@ -73,3 +72,23 @@ entry into `~/.zshrc`, so move it into `~/.zshrc.local` after installing.
 [iTerm2](https://iterm2.com) — installed via Brewfile, but its config is not
 managed by chezmoi. `com.googlecode.iterm2.plist` is kept in this repo as a
 static backup. Copy manually to `~/Library/Preferences/` if restoring.
+
+### macOS: Firefox Link Handler
+
+When there's multiple open Firefox window, macOS often prefer visible window
+over last active one.
+
+e.g. main Firefox window on space 1, terminal on space 2, both on display A.
+secondary Firefox window on display B.I want link opened from terminal to go to main Firefox window.
+Secondary is mostly there to play media etc.
+
+But macOS decided, okay this window is visible, go here.
+
+So the hacks is to send the URL directly to Firefox using `firefox -u`
+which open the URL in the last active one properly.
+
+
+`chezmoi apply` installs the app in `~/Applications`. Then do these steps manually:
+
+1. In System Settings → Desktop & Dock → Default web browser, select **Firefox Link Handler**.
+2. In Firefox Settings → Startup, clear **Always check if Firefox is your default browser**.
