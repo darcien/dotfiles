@@ -1,0 +1,26 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -e
+
+osascript -l JavaScript - dev.zed.Zed md mdx <<'EOF'
+ObjC.import('AppKit');
+ObjC.import('CoreServices');
+
+const workspace = $.NSWorkspace.sharedWorkspace;
+const typeOf = (ext) => $.NSClassFromString('UTType').typeWithFilenameExtension(ext);
+const defaultApp = (ext) => workspace.URLForApplicationToOpenContentType(typeOf(ext)).path?.js;
+const setDefaultApp = (ext, id) =>
+  $.LSSetDefaultRoleHandlerForContentType(typeOf(ext).identifier, $.kLSRolesAll, $(id));
+
+function run([id, ...exts]) {
+  const app = workspace.URLForApplicationWithBundleIdentifier(id).path?.js;
+  if (!app) return;
+
+  exts.forEach((ext) => setDefaultApp(ext, id));
+
+  // macOS can report success without changing the default.
+  const failed = exts.filter((ext) => defaultApp(ext) !== app);
+  if (failed.length) throw new Error(`${id} is not the default for: ${failed.join(', ')}`);
+}
+EOF
+{{ end -}}
