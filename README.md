@@ -4,50 +4,50 @@ Managed by [chezmoi](https://www.chezmoi.io/).
 
 ## new machine
 
+Install [Homebrew](https://brew.sh) and make sure that `brew` is on `PATH`. Then:
+
 ```sh
 brew install chezmoi
-chezmoi init --repo git@github.com:darcien/dotfiles.git
+chezmoi init git@github.com:darcien/dotfiles.git
 chezmoi apply
 ```
 
-The `run_once` script installs Homebrew and runs `brew bundle install` on first apply.
+The first apply also installs the packages in `Brewfile` and [mise](https://mise.jdx.dev).
 
 ### Linux
 
-- Install build-essential / gcc before `chezmoi apply` (brew needs it).
+- Install build-essential / gcc before Homebrew (brew needs it).
 - Font `font-fantasque-sans-mono-nerd-font` is a macOS cask — install it manually on Linux.
 
 ## daily use
 
 ```sh
-chezmoi apply -v       # deploy managed files
-chezmoi diff           # preview what apply would change
-chezmoi status         # list managed files that differ
-chezmoi add ~/.foo     # start managing a new file
-chezmoi edit ~/.zshrc  # edit source, then apply
-chezmoi cd             # open shell in source dir
+chezmoi apply -v               # deploy managed files
+chezmoi diff                   # preview what apply would change
+chezmoi status                 # list managed files that differ
+chezmoi add ~/.foo             # start managing a new file
+chezmoi edit --apply ~/.zshrc  # edit source, then apply
+chezmoi cd                     # open shell in source dir
 ```
 
 ## machine-local overrides
 
-Some tools (OrbStack, LM Studio, deno, rustup) auto-inject lines into shell
-files. `chezmoi apply` overwrites those, so they'd disappear.
+Some tools auto-inject lines into shell files.
+`chezmoi apply` overwrites those, so they'd disappear.
 
 Each managed shell file sources a `.local` counterpart that chezmoi ignores:
 
 - `~/.zshrc.local`
 - `~/.zprofile.local`
-- `~/.secrets.local`
 
-After first `chezmoi apply` on a new machine, move any auto-injected lines
-into the matching `.local` file.
+Move any auto-injected lines into the matching `.local` file.
 
 ## optional tools
 
-Not in Brewfile. Install as needed — each one self-injects into shell files,
-so move its lines into `~/.zshrc.local` after installing.
+Install as needed, each one self-injects into shell files,
+so move its lines into the matching `.local` file after installing.
 
-- [Rust](https://www.rust-lang.org) — `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` (rustup adds `.cargo/env` to every profile it finds)
+- [Rust](https://www.rust-lang.org) — rustup adds `.cargo/env` to every profile it finds
 
 ## adding packages
 
@@ -61,7 +61,6 @@ brew bundle install --file ~/.local/share/chezmoi/Brewfile
 
 [Tailscale](https://tailscale.com) — not in Brewfile. Its `.pkg` installer needs
 interactive `sudo`, which breaks `brew bundle install` when run non-interactively.
-Install manually: `brew install --cask tailscale`
 
 [OrbStack](https://orbstack.dev) — install from website. Self-injects into
 `~/.zprofile`, so move its line into `~/.zprofile.local` after installing.
