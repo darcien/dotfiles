@@ -1,0 +1,7 @@
+[time]
+disabled = false
+
+[custom.git_hash]
+command = "git rev-parse --show-object-format | grep -v '^sha1$'"
+when = true
+require_repo = true
