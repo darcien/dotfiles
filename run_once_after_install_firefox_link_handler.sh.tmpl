@@ -22,10 +22,10 @@ end open
 
 on openInFirefox(target)
   set firefoxID to "org.mozilla.firefox"
-  -- If Firefox is not running, the CLI becomes the browser process and blocks this app.
   if application id firefoxID is running then
-    -- This branch does not use `open`, because `open` sends the link to the wrong window.
-    do shell script "/Applications/Firefox.app/Contents/MacOS/firefox -url " & quoted form of target & " >/dev/null 2>&1"
+    -- macOS blocks the Firefox profile if this app runs the CLI directly, so `open -n` starts it.
+    -- A plain `open` sends the link to the wrong window. `-url` sends it to the last active window.
+    do shell script "open -n -b " & firefoxID & " --args -url " & quoted form of target
   else
     do shell script "open -b " & firefoxID & " " & quoted form of target
   end if

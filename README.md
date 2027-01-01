@@ -83,7 +83,7 @@ Secondary is mostly there to play media etc.
 
 But macOS decided, okay this window is visible, go here.
 
-So the hacks is to send the URL directly to Firefox using `firefox -u`
+So the hacks is to send the URL directly to Firefox
 which open the URL in the last active one properly.
 
 
